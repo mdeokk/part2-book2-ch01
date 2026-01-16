@@ -6,6 +6,7 @@
 
 from fastapi import FastAPI, Form, Request
 from fastapi.templating import Jinja2Templates
+from fastapi.responses import HTMLResponse
 from pathlib import Path
 from datetime import datetime
 import csv
@@ -19,6 +20,7 @@ def show_form(request: Request) :
     return templates.TemplateResponse(
         "join-us.html", {"request": request}
     )
+
 
 @app.post("/join")
 def submit_form(
@@ -34,17 +36,47 @@ def submit_form(
     
     # CSV파일로 저장
     CSV_FILE = "./person.csv";
-    with open(CSV_FILE, "a", newline="", encoding="utf-8") as f:
+    with open(CSV_FILE, "a+", newline="", encoding="utf-8") as f:
+        f.seek(0)
+        first_line = f.readline().strip()
+        
         writer = csv.writer(f)
-        writer.writerow(["submitted_at", "name", "address", "phone", "email", "age", "gender"])
+        if not first_line:
+            writer.writerow(["submitted_at", "name", "address", "phone", "email", "age", "gender"])
         writer.writerow(["submitted_at", name, address, phone, email, age, gender])
     
-    return {
-        "name": name, 
-        "address": address, 
-        "phone": phone,  
-        "email": email, 
-        "age": age, 
-        "gender": gender
-    }
+    # return {
+    #     "name": name, 
+    #     "address": address, 
+    #     "phone": phone,  
+    #     "email": email, 
+    #     "age": age, 
+    #     "gender": gender
+    # }
+    
+    return templates.TemplateResponse(
+        "result.html", 
+        {
+            "request": request,
+            "name": name, 
+            "address": address, 
+            "phone": phone,  
+            "email": email, 
+            "age": age, 
+            "gender": gender
+    })
+       
+    # return HTMLResponse(f"""
+    #     <!DOCTYPE html>
+    #     <html>
+    #         <body>
+    #             <h1>결과 페이지</h1>
+    #             <ul>
+    #                 <li>성명: {name}</li>
+    #                 <li>주소: {address}</li>
+    #                 <li>이메일: {email}</li>
+    #             <ul>
+    #         </body>
+    #     </html>
+    # """)
     
